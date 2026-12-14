@@ -1,0 +1,19 @@
+{
+  "name": "Astral Chrono-Conservatory",
+  "short_name": "Astral Alchemy",
+  "description": "Cozy-Mystic Chrono-Alchemy Idle Game",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#060914",
+  "theme_color": "#0b1024",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
