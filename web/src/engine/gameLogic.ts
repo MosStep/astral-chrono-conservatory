@@ -299,3 +299,37 @@ export function triggerRewardedAdMock(state: GameState): GameState {
     adBoostRemainingSeconds: state.adBoostRemainingSeconds + AD_BOOST_DURATION_SEC,
   };
 }
+
+export function tapConservatory(state: GameState): { state: GameState; gainedDew: number } {
+  const breakdown = computeProductionBreakdown(state);
+  const gainedDew = Math.max(1.2, breakdown.effectiveDewPerSec * 0.65);
+  const nextTotal = state.totalDewEarned + gainedDew;
+  const unlockedLore = new Set(state.unlockedLoreIds);
+  let nextLayer = state.layer;
+  let nextEcho = state.lastEchoLine;
+
+  if (nextTotal >= 150 && !unlockedLore.has("coffee_rings")) {
+    unlockedLore.add("coffee_rings");
+    nextEcho = "คราบกาแฟบนโต๊ะ... ทำไมรอยขอบแก้วทุกวงถึงวางซ้อนทับองศาเดียวกันเป๊ะ?";
+  }
+  if (nextLayer === 1 && nextTotal >= LAYER_2_UNLOCK_DEW) {
+    nextLayer = 2;
+    unlockedLore.add("pocket_watches");
+    nextEcho = "ปลดล็อกเตากลั่น Hexad แล้ว! แต่ทำไมใต้วงเวทย์ถึงมีเฟืองนาฬิกาพกที่ร้าวอยู่...";
+  }
+
+  return {
+    gainedDew,
+    state: {
+      ...state,
+      layer: nextLayer,
+      totalDewEarned: nextTotal,
+      resources: {
+        ...state.resources,
+        dew: state.resources.dew + gainedDew,
+      },
+      unlockedLoreIds: Array.from(unlockedLore),
+      lastEchoLine: nextEcho,
+    },
+  };
+}

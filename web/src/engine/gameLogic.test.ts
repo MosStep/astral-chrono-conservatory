@@ -9,6 +9,7 @@ import {
   LAYER_2_UNLOCK_DEW,
   recycleResidue,
   runAlchemyReaction,
+  tapConservatory,
   tickGame,
   triggerRewardedAdMock,
 } from "./gameLogic";
@@ -86,5 +87,16 @@ describe("Astral Chrono-Conservatory Engine (Layers 1-2)", () => {
     expect(res.offlineSecondsApplied).toBe(MAX_OFFLINE_SECONDS);
     expect(res.offlineDewGained).toBeGreaterThan(0);
     expect(res.state.layer).toBe(2);
+  });
+
+  it("grants immediate Dew and unlocks Layer 2 on conservatory tap", () => {
+    let state = createInitialState();
+    const tap1 = tapConservatory(state);
+    expect(tap1.gainedDew).toBeGreaterThanOrEqual(1.2);
+    expect(tap1.state.resources.dew).toBeGreaterThan(state.resources.dew);
+
+    state = { ...tap1.state, totalDewEarned: LAYER_2_UNLOCK_DEW - 0.5 };
+    const tapUnlock = tapConservatory(state);
+    expect(tapUnlock.state.layer).toBe(2);
   });
 });

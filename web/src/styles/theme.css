@@ -102,10 +102,141 @@ body,
   flex-direction: column;
   justify-content: space-between;
   background-color: #0b1024;
-  background-size: cover;
-  background-position: center 35%;
   border-bottom: 1px solid var(--brass-border);
   position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+}
+
+.stage-bg-layer {
+  position: absolute;
+  inset: -4%;
+  background-size: cover;
+  background-position: center 35%;
+  animation: stageBreath 18s ease-in-out infinite alternate;
+  z-index: 0;
+  pointer-events: none;
+}
+
+@keyframes stageBreath {
+  0% {
+    transform: scale(1) translateY(0px);
+  }
+  100% {
+    transform: scale(1.045) translateY(-4px);
+  }
+}
+
+.stage-astrolabe-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.ambient-motes-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ambient-mote {
+  position: absolute;
+  bottom: 18%;
+  border-radius: 50%;
+  opacity: 0;
+  animation: moteRise 6.5s ease-in-out infinite;
+}
+
+@keyframes moteRise {
+  0% {
+    transform: translateY(0) scale(0.7);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.68;
+  }
+  75% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(-165px) translateX(10px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.tap-fx-anchor {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.tap-ripple {
+  position: absolute;
+  left: -18px;
+  top: -18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--cyan-aurora);
+  animation: tapRipple 0.65s ease-out forwards;
+}
+
+@keyframes tapRipple {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+.tap-float-text {
+  display: inline-block;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  animation: tapPopUp 0.85s ease-out forwards;
+}
+
+@keyframes tapPopUp {
+  0% {
+    transform: translate(-50%, 0) scale(0.85);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -44px) scale(1.06);
+    opacity: 0;
+  }
+}
+
+.sprite-bob {
+  animation: spriteBob 3.4s ease-in-out infinite;
+}
+
+@keyframes spriteBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.stage-middle-overlay,
+.echo-whisper {
+  position: relative;
+  z-index: 2;
 }
 
 .stage-middle-overlay {
@@ -414,6 +545,50 @@ body,
   align-items: center;
   gap: 4px;
   white-space: nowrap;
+  transition: transform 0.1s ease, border-color 0.2s ease;
+}
+
+.mini-btn:active:not(:disabled),
+.primary-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.tab-btn.unlocked-glow:not(.active) {
+  color: var(--cyan-aurora);
+}
+
+.action-toast {
+  position: absolute;
+  left: 50%;
+  top: 41%;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+  background: rgba(13, 18, 38, 0.95);
+  border: 1px solid var(--brass);
+  color: var(--brass-bright);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  animation: toastFade 1.8s ease forwards;
+}
+
+@keyframes toastFade {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -20%);
+  }
+  15%,
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -80%);
+  }
 }
 
 .mini-btn:disabled {

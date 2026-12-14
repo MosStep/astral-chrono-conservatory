@@ -15,9 +15,15 @@ import {
   incubateOrLevelSprite,
   recycleResidue,
   runAlchemyReaction,
+  tapConservatory,
   tickGame,
   triggerRewardedAdMock,
 } from "./engine/gameLogic";
+import {
+  playAlchemyBubble,
+  playHatchFanfare,
+  playUpgradeChime,
+} from "./engine/sfx";
 import {
   clearSavedGameState,
   loadGameState,
@@ -48,6 +54,14 @@ export function App() {
   const [activeTab, setActiveTab] = useState<TabId>("greenhouse");
   const [showBreakdown, setShowBreakdown] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [actionToast, setActionToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const showToast = (msg: string) => {
+    setActionToast(msg);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setActionToast(null), 1800);
+  };
   const [offlineSummary, setOfflineSummary] = useState<{
     seconds: number;
     dew: number;
@@ -102,14 +116,32 @@ export function App() {
       <div className="phone-frame">
         <ConservatoryStage
           state={state}
-          onFastForward={() => setState((prev) => tickGame(prev, 60))}
+          onFastForward={() => {
+            setState((prev) => tickGame(prev, 60));
+            showToast("เร่งเวลา +60 วินาที");
+          }}
+          onTapStage={() => {
+            const { gainedDew } = tapConservatory(state);
+            setState((prev) => tapConservatory(prev).state);
+            return gainedDew;
+          }}
         />
 
         <TelemetryBar
           state={state}
           onOpenBreakdown={() => setShowBreakdown(true)}
-          onWatchRewardedAd={() => setState((prev) => triggerRewardedAdMock(prev))}
+          onWatchRewardedAd={() => {
+            setState((prev) => triggerRewardedAdMock(prev));
+            playUpgradeChime();
+            showToast("เปิดใช้ Time-Warp x1.5 แล้ว");
+          }}
         />
+
+        {actionToast && (
+          <div className="action-toast" role="status">
+            {actionToast}
+          </div>
+        )}
 
         <section className="deck-panel">
           <nav className="tab-bar" aria-label="Conservatory Control Tabs">
@@ -125,7 +157,7 @@ export function App() {
             <button
               type="button"
               className={`tab-btn ${activeTab === "alembic" ? "active" : ""} ${
-                state.layer < 2 ? "locked" : ""
+                state.layer < 2 ? "locked" : "unlocked-glow"
               }`}
               onClick={() => setActiveTab("alembic")}
             >
@@ -185,7 +217,11 @@ export function App() {
                         type="button"
                         className="primary-btn btn-icon-row"
                         disabled={!canBuy}
-                        onClick={() => setState((prev) => buyBotanicalUpgrade(prev, def.id))}
+                        onClick={() => {
+                          setState((prev) => buyBotanicalUpgrade(prev, def.id));
+                          playUpgradeChime();
+                          showToast(`อัปเกรด ${def.nameTh} เป็น Lv.${lvl + 1}`);
+                        }}
                       >
                         <span>อัปเกรด ({cost}</span>
                         <AlchemyIcon name="dew" size={12} />
@@ -237,7 +273,11 @@ export function App() {
                       type="button"
                       className="primary-btn"
                       disabled={state.resources.residue < 1}
-                      onClick={() => setState((prev) => recycleResidue(prev))}
+                      onClick={() => {
+                        setState((prev) => recycleResidue(prev));
+                        playAlchemyBubble();
+                        showToast("รีไซเคิลกากเวลาเป็น Temporal Dust แล้ว");
+                      }}
                     >
                       รีไซเคิล
                     </button>
@@ -273,7 +313,11 @@ export function App() {
                           type="button"
                           className="primary-btn"
                           disabled={!canCraft}
-                          onClick={() => setState((prev) => runAlchemyReaction(prev, recipe.id))}
+                          onClick={() => {
+                            setState((prev) => runAlchemyReaction(prev, recipe.id));
+                            playAlchemyBubble();
+                            showToast(`กลั่น ${recipe.nameTh} สำเร็จ`);
+                          }}
                         >
                           กลั่น +{recipe.outputAmount}
                         </button>
@@ -335,7 +379,11 @@ export function App() {
                         type="button"
                         className="primary-btn btn-icon-row"
                         disabled={!canAfford}
-                        onClick={() => setState((prev) => incubateOrLevelSprite(prev, def.id))}
+                        onClick={() => {
+                          setState((prev) => incubateOrLevelSprite(prev, def.id));
+                          playHatchFanfare();
+                          showToast(owned ? `อัปเกรด ${def.name} สำเร็จ` : `ฟัก ${def.name} สำเร็จ!`);
+                        }}
                       >
                         <span>{owned ? "อัปเกรด" : "ฟัก"} ({dewReq}</span>
                         <AlchemyIcon name="dew" size={12} />
