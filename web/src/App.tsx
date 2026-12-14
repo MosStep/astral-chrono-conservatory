@@ -28,6 +28,7 @@ import { ConservatoryStage } from "./components/ConservatoryStage";
 import { TelemetryBar } from "./components/TelemetryBar";
 import { TopUpShopTab } from "./components/TopUpShopTab";
 import { BreakdownModal } from "./components/BreakdownModal";
+import { AlchemyIcon } from "./components/AlchemyIcons";
 
 const HEXAD_IDS: ResourceId[] = [
   "mercury",
@@ -129,7 +130,10 @@ export function App() {
               onClick={() => setActiveTab("alembic")}
             >
               <FlaskConical size={15} />
-              <span>{state.layer < 2 ? "🔒 เตากลั่น" : "เตากลั่น"}</span>
+              <span className="res-label-row">
+                {state.layer < 2 && <AlchemyIcon name="lock" size={10} />}
+                เตากลั่น
+              </span>
             </button>
 
             <button
@@ -171,20 +175,21 @@ export function App() {
                     <div key={def.id} className="item-card">
                       <div className="card-main">
                         <div className="card-title">
-                          <span>
-                            {def.symbol} {def.nameTh}
-                          </span>
+                          <AlchemyIcon name={def.id} size={16} />
+                          <span>{def.nameTh}</span>
                           <span className="pill-tag">Lv.{lvl}</span>
                         </div>
                         <div className="card-sub">{def.description}</div>
                       </div>
                       <button
                         type="button"
-                        className="primary-btn"
+                        className="primary-btn btn-icon-row"
                         disabled={!canBuy}
                         onClick={() => setState((prev) => buyBotanicalUpgrade(prev, def.id))}
                       >
-                        อัปเกรด ({cost} 💧)
+                        <span>อัปเกรด ({cost}</span>
+                        <AlchemyIcon name="dew" size={12} />
+                        <span>)</span>
                       </button>
                     </div>
                   );
@@ -206,8 +211,8 @@ export function App() {
                   <div className="resource-strip" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
                     {HEXAD_IDS.map((id) => (
                       <div key={id} className="res-pill">
-                        <span className="res-label">
-                          {RESOURCE_META[id].symbol} {RESOURCE_META[id].name}
+                        <span className="res-label-row">
+                          <AlchemyIcon name={id} size={12} /> {RESOURCE_META[id].shortLabel}
                         </span>
                         <span className="res-value" style={{ color: RESOURCE_META[id].color }}>
                           {state.resources[id].toFixed(1)}
@@ -218,9 +223,14 @@ export function App() {
 
                   <div className="item-card highlight">
                     <div className="card-main">
-                      <div className="card-title">♻ ท่อรีไซเคิลกากเวลา (Recycling Pipe)</div>
-                      <div className="card-sub">
-                        แปลง Paradox Residue เป็น ✨ Temporal Dust สำหรับฟักภูตจิ๋ว
+                      <div className="card-title">
+                        <AlchemyIcon name="recycle" size={15} />
+                        <span>ท่อรีไซเคิลกากเวลา (Recycling Pipe)</span>
+                      </div>
+                      <div className="card-sub res-label-row" style={{ justifyContent: "flex-start" }}>
+                        <span>แปลง Paradox Residue เป็น</span>
+                        <AlchemyIcon name="temporalDust" size={12} />
+                        <span>Temporal Dust สำหรับฟักภูตจิ๋ว</span>
                       </div>
                     </div>
                     <button
@@ -234,21 +244,29 @@ export function App() {
                   </div>
 
                   {ALCHEMY_RECIPES.map((recipe) => {
-                    const inputText = Object.entries(recipe.inputs)
-                      .map(([k, v]) => `${RESOURCE_META[k as ResourceId].symbol}${v}`)
-                      .join(" + ");
-                    const canCraft = Object.entries(recipe.inputs).every(
-                      ([k, v]) => v !== undefined && state.resources[k as ResourceId] >= v
+                    const inputEntries = Object.entries(recipe.inputs).filter(
+                      ([, v]) => v !== undefined
+                    ) as [ResourceId, number][];
+                    const canCraft = inputEntries.every(
+                      ([k, v]) => state.resources[k] >= v
                     );
                     return (
                       <div key={recipe.id} className="item-card">
                         <div className="card-main">
                           <div className="card-title">
+                            <AlchemyIcon name={recipe.outputId} size={15} />
                             <span>{recipe.nameTh}</span>
                             <span className="pill-tag">+{recipe.residueGenerated}% กาก</span>
                           </div>
-                          <div className="card-sub">
-                            ใช้: {inputText} | {recipe.unlockNote}
+                          <div className="card-sub recipe-inputs-row">
+                            <span>ใช้:</span>
+                            {inputEntries.map(([k, v]) => (
+                              <span key={k} className="recipe-chip">
+                                <AlchemyIcon name={k} size={11} />
+                                {v}
+                              </span>
+                            ))}
+                            <span>| {recipe.unlockNote}</span>
                           </div>
                         </div>
                         <button
@@ -277,6 +295,11 @@ export function App() {
 
                   return (
                     <div key={def.id} className="item-card">
+                      <img
+                        src={def.imagePath}
+                        alt={def.name}
+                        className="sprite-card-art"
+                      />
                       <div className="card-main">
                         <div className="card-title">
                           <span>{def.name}</span>
@@ -286,7 +309,7 @@ export function App() {
                         </div>
                         <div className="card-sub">{def.description}</div>
                         {owned && (
-                          <div style={{ display: "flex", gap: 4, marginTop: 6 }}>
+                          <div style={{ display: "flex", gap: 4, marginTop: 6, flexWrap: "wrap" }}>
                             {(["greenhouse", "alembic", "recycler"] as StationId[]).map((st) => (
                               <button
                                 key={st}
@@ -310,12 +333,19 @@ export function App() {
                       </div>
                       <button
                         type="button"
-                        className="primary-btn"
+                        className="primary-btn btn-icon-row"
                         disabled={!canAfford}
                         onClick={() => setState((prev) => incubateOrLevelSprite(prev, def.id))}
                       >
-                        {owned ? "อัปเกรด" : "ฟัก"} ({dewReq}💧
-                        {dustReq > 0 ? ` + ${dustReq}✨` : ""})
+                        <span>{owned ? "อัปเกรด" : "ฟัก"} ({dewReq}</span>
+                        <AlchemyIcon name="dew" size={12} />
+                        {dustReq > 0 && (
+                          <>
+                            <span>+{dustReq}</span>
+                            <AlchemyIcon name="temporalDust" size={12} />
+                          </>
+                        )}
+                        <span>)</span>
                       </button>
                     </div>
                   );
@@ -346,6 +376,23 @@ export function App() {
 
             {activeTab === "codex" && (
               <>
+                <div className="item-card highlight sovereign-teaser-card">
+                  <img
+                    src="./assets/avatar_aurelia_9x16.jpg"
+                    alt="Aurelia, Keeper of Dawn"
+                    className="sovereign-thumb"
+                  />
+                  <div className="card-main">
+                    <div className="card-title">
+                      <span>บันทึกอวตารที่ I: Aurelia, Keeper of Dawn</span>
+                      <span className="pill-tag gold">Layer 4</span>
+                    </div>
+                    <div className="card-sub" style={{ fontStyle: "italic" }}>
+                      “อย่ามองเศษดำๆ พวกนั้น เติมไฟลงไปเดี๋ยวมันก็สว่างเอง... ฉันไม่ได้กลัวความมืด แค่ไม่ชอบตอนห้องมันเงียบ”
+                    </div>
+                  </div>
+                </div>
+
                 {LORE_ENTRIES.map((entry) => {
                   const unlocked = state.unlockedLoreIds.includes(entry.id);
                   return (
@@ -356,7 +403,8 @@ export function App() {
                     >
                       <div className="card-main">
                         <div className="card-title">
-                          <span>{unlocked ? entry.title : "🔒 บันทึกที่ถูกปิดผนึก"}</span>
+                          {!unlocked && <AlchemyIcon name="lock" size={14} />}
+                          <span>{unlocked ? entry.title : "บันทึกที่ถูกปิดผนึก"}</span>
                         </div>
                         <div className="card-sub">
                           {unlocked ? entry.body : `เงื่อนไข: ${entry.unlockRequirementText}`}
@@ -427,19 +475,22 @@ export function App() {
                 {Math.floor(offlineSummary.seconds % 60)} วินาที) เตาแปรธาตุยังคงทำงานต่อเนื่อง:
               </div>
               <div
+                className="res-label-row"
                 style={{
                   margin: "12px 0",
                   padding: "10px",
                   borderRadius: 10,
                   background: "rgba(92, 225, 230, 0.1)",
                   border: "1px solid rgba(92, 225, 230, 0.35)",
-                  textAlign: "center",
+                  justifyContent: "center",
                   fontSize: 14,
                   fontWeight: 700,
                   color: "var(--cyan-aurora)",
                 }}
               >
-                +{offlineSummary.dew.toFixed(1)} 💧 Starlight Dew
+                <span>+{offlineSummary.dew.toFixed(1)}</span>
+                <AlchemyIcon name="dew" size={15} />
+                <span>Starlight Dew</span>
               </div>
               <button
                 type="button"

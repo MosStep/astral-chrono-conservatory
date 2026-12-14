@@ -1,4 +1,4 @@
-const CACHE_NAME = "astral-conservatory-v1";
+const CACHE_NAME = "astral-conservatory-v2";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();

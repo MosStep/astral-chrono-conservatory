@@ -22,7 +22,6 @@ export interface BotanicalUpgradeDef {
   id: "dew" | "lunarHerb" | "solarMoss" | "starAshRoot";
   nameTh: string;
   nameEn: string;
-  symbol: string;
   baseCost: number;
   costGrowth: number;
   basePerSec: number;
@@ -45,6 +44,7 @@ export interface SpriteDef {
   id: string;
   name: string;
   nameTh: string;
+  imagePath: string;
   role: "harvester" | "refinery" | "chrono" | "synergy";
   preferredStation: StationId;
   dustCost: number;

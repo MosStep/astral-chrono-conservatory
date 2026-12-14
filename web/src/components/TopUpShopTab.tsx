@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { TOPUP_OFFERS } from "../data/gameData";
 import { TopUpOfferDef } from "../types/game";
+import { AlchemyIcon } from "./AlchemyIcons";
 
 export function TopUpShopTab() {
   const [selectedOffer, setSelectedOffer] = useState<TopUpOfferDef | null>(null);
@@ -70,7 +71,8 @@ export function TopUpShopTab() {
           <div key={offer.id} className="gem-card">
             <div>
               <div className="card-title" style={{ fontSize: 12 }}>
-                <span>💎 {offer.title}</span>
+                <AlchemyIcon name="gem" size={14} />
+                <span>{offer.title}</span>
               </div>
               <div className="card-sub" style={{ fontSize: 10.5 }}>
                 {offer.subtitle}
